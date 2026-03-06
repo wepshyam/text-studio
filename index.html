@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linguistic Motion Studio - Pro Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@900&family=Playfair+Display:wght@900&family=Roboto+Mono:wght@700&family=Noto+Sans+Tamil:wght@900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #020617;
+            color: white;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .stage-container {
+            aspect-ratio: 16 / 9;
+            width: 100%;
+            background-color: #000;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+            position: relative;
+            border: 1px solid #1e293b;
+            touch-action: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stage-container.is-transparent {
+            background-color: #0a0a0a;
+            background-image: 
+                linear-gradient(45deg, #161616 25%, transparent 25%), 
+                linear-gradient(-45deg, #161616 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #161616 75%), 
+                linear-gradient(-45deg, transparent 75%, #161616 75%);
+            background-size: 20px 20px;
+        }
+
+        canvas {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .btn-active {
+            border-color: #fbbf24 !important;
+            background-color: #451a03 !important;
+            color: #fbbf24 !important;
+        }
+
+        input[type="range"] {
+            @apply h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-500;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #0f172a; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 5px; }
+
+        /* Custom Color Picker Styling */
+        input[type="color"] {
+            -webkit-appearance: none;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            background: none;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        input[type="color"]::-webkit-color-swatch {
+            border: 2px solid #334155;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-[1600px] mx-auto">
+        <header class="mb-8 flex flex-col xl:flex-row justify-between items-center gap-6">
+            <div class="text-center xl:text-left">
+                <h1 class="text-3xl md:text-5xl font-black bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-amber-400 tracking-tight">
+                    Studio Pro <span class="text-xs font-normal text-slate-500 align-top ml-2">V2.2</span>
+                </h1>
+                <p class="text-slate-500 mt-1 font-medium text-sm">மேம்படுத்தப்பட்ட சினிமாட்டிக் எழுத்து வடிவமைப்பு</p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2">
+                <button id="downloadImgBtn" class="px-8 py-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl transition-all flex items-center gap-2 font-bold text-sm shadow-xl shadow-indigo-900/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Download 4K PNG
+                </button>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
+            <!-- இடது பக்கம்: கட்டுப்பாடுகள் (Options Panel) -->
+            <div class="xl:col-span-4 space-y-6 bg-slate-900/50 p-6 md:p-8 rounded-[2rem] border border-slate-800 backdrop-blur-sm custom-scrollbar overflow-y-auto max-h-[85vh] order-2 xl:order-1">
+                
+                <section>
+                    <h3 class="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-400 mb-4 flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 bg-indigo-400 rounded-full"></span> 1. எழுத்து மற்றும் வடிவம்
+                    </h3>
+                    <textarea id="textInput" class="w-full bg-black/50 border border-slate-700 rounded-xl p-4 text-white focus:ring-2 focus:ring-indigo-500 outline-none h-32 mb-3 text-sm leading-relaxed" placeholder="வாசகத்தை இங்கே உள்ளிடவும்..."></textarea>
+                    
+                    <div class="grid grid-cols-2 gap-2 mb-3">
+                        <select id="fontFamily" class="col-span-2 w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white text-sm outline-none">
+                            <option value="'Poppins', sans-serif">Poppins (Modern)</option>
+                            <option value="'Playfair Display', serif">Playfair (Elegant)</option>
+                            <option value="'Roboto Mono', monospace">Roboto Mono (Tech)</option>
+                            <option value="'Noto Sans Tamil', sans-serif">Noto Sans Tamil</option>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-[9px] text-slate-500 uppercase font-bold mb-1 block">Letter Spacing</label>
+                            <input type="range" id="letterSpacing" min="-10" max="100" value="0" class="w-full">
+                        </div>
+                        <div>
+                            <label class="text-[9px] text-slate-500 uppercase font-bold mb-1 block">Line Height</label>
+                            <input type="range" id="lineHeight" min="0.5" max="2.5" step="0.1" value="1.2" class="w-full">
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <h3 class="text-[10px] font-black uppercase tracking-[0.2em] text-purple-400 mb-4 flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 bg-purple-400 rounded-full"></span> 2. தோற்றம் (Appearance)
+                    </h3>
+                    
+                    <label class="text-[9px] text-slate-500 uppercase font-bold mb-1 block">Material Style</label>
+                    <select id="materialType" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white text-sm outline-none mb-4">
+                        <option value="festival_3d">Festival 3D (Bold)</option>
+                        <option value="marquee" selected>Broadway Marquee</option>
+                        <option value="festival_gold">Retro Festival Gold</option>
+                        <option value="glitch_rgb">RGB Split Glitch</option>
+                        <option value="gold">Luxury Chrome Gold</option>
+                        <option value="neon">Cyber Neon Pulse</option>
+                        <option value="none">Custom Solid Color</option>
+                    </select>
+
+                    <div id="colorPickerContainer" class="mb-6 p-4 bg-slate-800/40 rounded-xl border border-slate-700/50">
+                        <label class="text-[9px] text-slate-400 uppercase font-bold mb-3 block">Primary Color</label>
+                        <div class="flex items-center gap-4">
+                            <input type="color" id="primaryColor" value="#ffffff">
+                            <div class="flex flex-wrap gap-2">
+                                <button class="w-6 h-6 rounded-full border border-white/20 color-swatch" style="background: #ffffff" data-color="#ffffff" title="White"></button>
+                                <button class="w-6 h-6 rounded-full border border-white/20 color-swatch" style="background: #000000" data-color="#000000" title="Black"></button>
+                                <button class="w-6 h-6 rounded-full border border-white/20 color-swatch" style="background: #f97316" data-color="#f97316" title="Orange"></button>
+                                <button class="w-6 h-6 rounded-full border border-white/20 color-swatch" style="background: #e11d48" data-color="#e11d48" title="Rose"></button>
+                                <button class="w-6 h-6 rounded-full border border-white/20 color-swatch" style="background: #6366f1" data-color="#6366f1" title="Indigo"></button>
+                                <button class="w-6 h-6 rounded-full border border-white/20 color-swatch" style="background: #fbbf24" data-color="#fbbf24" title="Amber"></button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-[10px] mb-2 px-1 text-slate-400 uppercase font-bold"><span>Scale</span><span id="sizeVal">100</span></div>
+                            <input type="range" id="fontSize" min="30" max="300" value="100" class="w-full">
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between text-[10px] mb-2 px-1 text-slate-400 uppercase font-bold"><span>Curvature</span><span id="curveVal">0</span></div>
+                            <input type="range" id="curveStrength" min="-100" max="100" value="0" class="w-full accent-purple-500">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-[9px] text-slate-500 uppercase font-bold mb-1 block">Effect Intensity</label>
+                                <input type="range" id="effectIntensity" min="0" max="200" value="100" class="w-full accent-amber-500">
+                            </div>
+                            <div>
+                                <label class="text-[9px] text-slate-500 uppercase font-bold mb-1 block">3D Depth</label>
+                                <input type="range" id="depthIntensity" min="0" max="100" value="50" class="w-full accent-emerald-500">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="pt-4 border-t border-slate-800">
+                    <h3 class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 mb-3">3. திரை அமைப்பு (Canvas Setup)</h3>
+                    
+                    <div class="grid grid-cols-3 gap-2 mb-4">
+                        <button onclick="setAspectRatio(16/9, this)" class="ratio-btn p-2 bg-slate-800 rounded-lg text-[9px] font-bold btn-active">16:9</button>
+                        <button onclick="setAspectRatio(1/1, this)" class="ratio-btn p-2 bg-slate-800 rounded-lg text-[9px] font-bold">1:1</button>
+                        <button onclick="setAspectRatio(9/16, this)" class="ratio-btn p-2 bg-slate-800 rounded-lg text-[9px] font-bold">9:16</button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btnTransparent" class="bg-mode-btn p-2.5 bg-slate-900 border border-slate-700 rounded-xl text-[9px] font-black btn-active uppercase">Transparent</button>
+                        <button onclick="setBgMode('#000000', this)" class="bg-mode-btn p-2.5 bg-black border border-slate-700 rounded-xl text-[9px] font-bold uppercase text-slate-400">Black</button>
+                        <button onclick="setBgMode('#00FF00', this)" class="bg-mode-btn p-2.5 bg-green-600 border border-green-500 rounded-xl text-[9px] font-bold uppercase text-white">Green</button>
+                        <button onclick="setBgMode('#0000FF', this)" class="bg-mode-btn p-2.5 bg-blue-600 border border-blue-500 rounded-xl text-[9px] font-bold uppercase text-white">Blue</button>
+                        <button onclick="setBgMode('#ffffff', this)" class="bg-mode-btn p-2.5 bg-white border border-slate-300 rounded-xl text-[9px] font-bold uppercase text-slate-800">White</button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- வலது பக்கம்: காட்சித் திரை (Display Screen) -->
+            <div class="xl:col-span-8 space-y-4 order-1 xl:order-2">
+                <div class="stage-container is-transparent" id="stageContainer">
+                    <canvas id="mainCanvas"></canvas>
+                </div>
+                
+                <div class="flex flex-col md:flex-row items-center justify-between p-4 bg-slate-900/30 rounded-2xl border border-slate-800 text-[10px] text-slate-500">
+                    <div class="flex items-center gap-6">
+                        <p>வெளியீடு: <span id="resLabel" class="text-slate-300 font-bold tracking-widest">3840 x 2160</span></p>
+                        <p class="hidden md:block">நிலை: <span class="text-emerald-500 font-bold uppercase">Ready</span></p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="refreshBtn" class="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-full transition-all font-bold border border-slate-700/50 uppercase">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+                            Sync
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d', { alpha: true });
+        const textInput = document.getElementById('textInput');
+        const fontFamily = document.getElementById('fontFamily');
+        const materialType = document.getElementById('materialType');
+        const fontSize = document.getElementById('fontSize');
+        const primaryColor = document.getElementById('primaryColor');
+        const letterSpacing = document.getElementById('letterSpacing');
+        const lineHeight = document.getElementById('lineHeight');
+        const curveStrength = document.getElementById('curveStrength');
+        const effectIntensity = document.getElementById('effectIntensity');
+        const depthIntensity = document.getElementById('depthIntensity');
+        const downloadImgBtn = document.getElementById('downloadImgBtn');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const stageContainer = document.getElementById('stageContainer');
+        const btnTransparent = document.getElementById('btnTransparent');
+        const swatches = document.querySelectorAll('.color-swatch');
+
+        let canvasW = 3840;
+        let canvasH = 2160;
+        let chars = [];
+        let bgColor = null; 
+
+        function setAspectRatio(ratio, btn) {
+            document.querySelectorAll('.ratio-btn').forEach(b => b.classList.remove('btn-active'));
+            if(btn) btn.classList.add('btn-active');
+            const baseRes = 3840;
+            if (ratio > 1) { canvasW = baseRes; canvasH = Math.round(baseRes / ratio); } 
+            else { canvasH = baseRes; canvasW = Math.round(baseRes * ratio); }
+            canvas.width = canvasW; canvas.height = canvasH;
+            document.getElementById('resLabel').innerText = `${canvasW} x ${canvasH}`;
+            updateTextData();
+        }
+
+        function setBgMode(color, btn) {
+            bgColor = color;
+            document.querySelectorAll('.bg-mode-btn').forEach(b => b.classList.remove('btn-active'));
+            if (btn) btn.classList.add('btn-active');
+            stageContainer.className = color === null ? 'stage-container is-transparent' : 'stage-container';
+            stageContainer.style.backgroundColor = color || '';
+        }
+
+        btnTransparent.onclick = () => setBgMode(null, btnTransparent);
+
+        function getSegments(text) {
+            try {
+                const segmenter = new Intl.Segmenter('ta', { granularity: 'grapheme' });
+                return Array.from(segmenter.segment(text)).map(s => s.segment);
+            } catch { return text.split(''); }
+        }
+
+        function updateTextData() {
+            const textLines = (textInput.value).split('\n');
+            const size = parseInt(fontSize.value) * 2;
+            const font = fontFamily.value;
+            const curve = parseInt(curveStrength.value);
+            const spacing = parseInt(letterSpacing.value);
+            const lH = parseFloat(lineHeight.value);
+
+            ctx.font = `900 ${size}px ${font}`;
+            chars = [];
+
+            const totalLinesHeight = textLines.length * (size * lH);
+            const startLineY = (canvas.height / 2) - (totalLinesHeight / 2) + (size/2);
+
+            textLines.forEach((line, lineIdx) => {
+                const segments = getSegments(line);
+                const charWidths = segments.map(s => ctx.measureText(s).width + spacing);
+                const totalLineWidth = charWidths.reduce((a, b) => a + b, 0);
+                let currentXInLine = 0;
+
+                segments.forEach((char, charIdx) => {
+                    const charWidth = charWidths[charIdx];
+                    const charMidX = currentXInLine + charWidth / 2;
+                    const relativeX = charMidX - totalLineWidth / 2;
+                    const lineYOffset = lineIdx * (size * lH);
+                    let x = (canvas.width / 2) + relativeX;
+                    let y = startLineY + lineYOffset;
+                    let rotation = 0;
+
+                    if (curve !== 0) {
+                        const arcRadius = (canvas.width * 1.5) / (Math.abs(curve) / 20);
+                        const angle = relativeX / arcRadius;
+                        const lineRadiusAdj = (lineIdx - (textLines.length-1)/2) * (size * lH);
+                        const adjustedRadius = arcRadius + (curve > 0 ? lineRadiusAdj : -lineRadiusAdj);
+
+                        if (curve > 0) { x = (canvas.width/2) + adjustedRadius * Math.sin(angle); y = (startLineY + arcRadius) - adjustedRadius * Math.cos(angle); rotation = angle; } 
+                        else { x = (canvas.width/2) + adjustedRadius * Math.sin(angle); y = (startLineY - arcRadius) + adjustedRadius * Math.cos(angle); rotation = -angle; }
+                    }
+                    chars.push({ char, x, y, size, rotation });
+                    currentXInLine += charWidth;
+                });
+            });
+        }
+
+        function applyMaterial(char, x, y, size, rotation, now) {
+            const type = materialType.value;
+            const intensity = parseInt(effectIntensity.value) / 100;
+            const depthVal = parseInt(depthIntensity.value) / 50;
+            const chosenColor = primaryColor.value;
+
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rotation);
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            if (type === 'marquee') {
+                const depth = size * 0.12 * depthVal;
+                for (let i = 8; i > 0; i--) { ctx.fillStyle = `rgb(${140 - i * 8}, ${70 - i * 5}, 0)`; ctx.fillText(char, i * (depth/8), i * (depth/8)); }
+                const faceGrad = ctx.createLinearGradient(-size, -size, size, size);
+                faceGrad.addColorStop(0, '#8B0000'); faceGrad.addColorStop(0.5, '#CC0000'); faceGrad.addColorStop(1, '#4B0000');
+                ctx.fillStyle = faceGrad; ctx.fillText(char, 0, 0);
+                ctx.strokeStyle = '#FFD700'; ctx.lineWidth = size * 0.04; ctx.strokeText(char, 0, 0);
+                const flicker = Math.sin(now / 200 + x) > 0.4 ? 1 : 0.8;
+                ctx.globalCompositeOperation = 'source-atop';
+                const grid = size * 0.12;
+                for (let i = -size; i < size; i += grid) {
+                    for (let j = -size; j < size; j += grid) {
+                        ctx.shadowBlur = 15 * flicker * intensity; ctx.shadowColor = '#FFFACD';
+                        ctx.fillStyle = flicker > 0.9 ? '#FFF7D1' : '#FFA500';
+                        ctx.beginPath(); ctx.arc(i + grid/2, j + grid/2, size * 0.02, 0, Math.PI * 2); ctx.fill();
+                    }
+                }
+            } else if (type === 'festival_3d') {
+                const depth = size * 0.15 * depthVal;
+                for (let i = 20; i > 0; i--) { ctx.fillStyle = '#111'; ctx.fillText(char, i * (depth/20), i * (depth/20)); }
+                ctx.strokeStyle = chosenColor === '#000000' ? '#444' : '#fff'; ctx.lineWidth = size * 0.12; ctx.strokeText(char, 0, 0);
+                ctx.fillStyle = chosenColor; ctx.fillText(char, 0, 0);
+            } else if (type === 'festival_gold') {
+                const depth = size * 0.1 * depthVal;
+                ctx.fillStyle = '#451a03'; ctx.fillText(char, depth, depth);
+                const grad = ctx.createLinearGradient(0, -size/2, 0, size/2);
+                grad.addColorStop(0, '#fde047'); grad.addColorStop(0.5, '#ca8a04'); grad.addColorStop(1, '#78350f');
+                ctx.fillStyle = grad; ctx.fillText(char, 0, 0);
+                ctx.strokeStyle = '#78350f'; ctx.lineWidth = size * 0.02; ctx.strokeText(char, 0, 0);
+            } else if (type === 'glitch_rgb') {
+                const offset = 8 * intensity;
+                ctx.globalAlpha = 0.6; ctx.fillStyle = '#0ff'; ctx.fillText(char, -offset, 0);
+                ctx.fillStyle = '#f0f'; ctx.fillText(char, offset, 0);
+                ctx.globalAlpha = 1; ctx.fillStyle = chosenColor; ctx.fillText(char, 0, 0);
+            } else if (type === 'gold') {
+                const grad = ctx.createLinearGradient(-size, -size, size, size);
+                grad.addColorStop(0, '#bf953f'); grad.addColorStop(0.2, '#fcf6ba'); grad.addColorStop(0.5, '#b38728'); grad.addColorStop(1, '#aa771c');
+                ctx.fillStyle = grad; ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 10; ctx.fillText(char, 0, 0);
+            } else if (type === 'neon') {
+                const neonColor = chosenColor === '#000000' ? '#333' : chosenColor;
+                ctx.shadowColor = neonColor; ctx.shadowBlur = 40 * intensity;
+                ctx.fillStyle = '#fff'; ctx.fillText(char, 0, 0);
+                ctx.strokeStyle = neonColor; ctx.lineWidth = size * 0.02; ctx.strokeText(char, 0, 0);
+            } else {
+                ctx.fillStyle = chosenColor; ctx.fillText(char, 0, 0);
+            }
+            ctx.restore();
+        }
+
+        function render() {
+            const now = Date.now();
+            if (bgColor) { ctx.fillStyle = bgColor; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+            else { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+            ctx.font = `900 ${parseInt(fontSize.value) * 2}px ${fontFamily.value}`;
+            chars.forEach(p => applyMaterial(p.char, p.x, p.y, p.size, p.rotation, now));
+            requestAnimationFrame(render);
+        }
+
+        function downloadImage() {
+            canvas.toBlob((blob) => {
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob); link.download = `studio_pro_${Date.now()}.png`;
+                document.body.appendChild(link); link.click(); document.body.removeChild(link);
+                setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+            }, 'image/png');
+        }
+
+        [textInput, fontFamily, materialType, fontSize, curveStrength, letterSpacing, lineHeight, effectIntensity, depthIntensity, primaryColor].forEach(el => {
+            el.addEventListener('input', () => {
+                if (document.getElementById(el.id + 'Val')) document.getElementById(el.id + 'Val').innerText = el.value;
+                updateTextData();
+            });
+        });
+
+        swatches.forEach(swatch => swatch.addEventListener('click', () => { primaryColor.value = swatch.getAttribute('data-color'); updateTextData(); }));
+        refreshBtn.onclick = updateTextData;
+        downloadImgBtn.onclick = downloadImage;
+
+        setAspectRatio(16/9, document.querySelector('.ratio-btn'));
+        textInput.value = "வாழ்க தமிழ்!\nவளர்க தமிழ்!";
+        updateTextData();
+        render();
+    </script>
+</body>
+</html>
